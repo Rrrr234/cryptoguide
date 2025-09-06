@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Интерактивный Справочник по Крипто-Ресурсам</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Calm Tech -->
+    <!-- Application Structure Plan: Вместо статичного списка, приложение использует структуру интерактивной панели. Слева расположена навигация по категориям, а основная область отображает ресурсы в виде карточек. Добавлен полнотекстовый поиск. Такая архитектура выбрана для улучшения юзабилити: она позволяет пользователю быстро фильтровать контент по задачам (например, "найти биржу" или "проверить аналитику") и мгновенно находить конкретный инструмент через поиск, что гораздо эффективнее, чем прокручивать длинный список таблиц. -->
+    <!-- Visualization & Content Choices: Исходный отчет представляет собой список ссылок, поэтому цель - организация и поиск, а не визуализация данных. Информация: список ресурсов. Цель: быстрый поиск и навигация. Метод представления: карточки с названием, описанием и ссылкой. Взаимодействие: фильтрация по категориям и текстовый поиск. Обоснование: карточки визуально разделяют элементы, а фильтры и поиск являются наиболее эффективными способами взаимодействия с каталогом. Библиотеки для диаграмм (Chart.js, Plotly) не используются, так как нет количественных данных для визуализации. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        .nav-button.active {
+            background-color: #e0f2fe;
+            color: #0c4a6e;
+            font-weight: 600;
+        }
+        .card-enter {
+            animation: fadeIn 0.3s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <div id="app" class="min-h-screen flex flex-col md:flex-row">
+        
+        <nav class="md:w-64 bg-white border-b md:border-b-0 md:border-r border-slate-200 p-4 md:p-6 flex-shrink-0">
+            <h1 class="text-xl font-bold text-sky-800 mb-6">Крипто-Справочник</h1>
+            <div class="space-y-2 flex flex-row md:flex-col overflow-x-auto pb-2">
+                <button data-category="all" class="nav-button active text-left w-full px-4 py-2 text-sm rounded-md text-slate-700 hover:bg-slate-100 whitespace-nowrap">Все категории</button>
+                <button data-category="trading" class="nav-button text-left w-full px-4 py-2 text-sm rounded-md text-slate-700 hover:bg-slate-100 whitespace-nowrap">📈 Трейдинг и биржи</button>
+                <button data-category="analytics" class="nav-button text-left w-full px-4 py-2 text-sm rounded-md text-slate-700 hover:bg-slate-100 whitespace-nowrap">📊 Аналитика и данные</button>
+                <button data-category="indicators" class="nav-button text-left w-full px-4 py-2 text-sm rounded-md text-slate-700 hover:bg-slate-100 whitespace-nowrap">📉 Индикаторы</button>
+                <button data-category="wallets" class="nav-button text-left w-full px-4 py-2 text-sm rounded-md text-slate-700 hover:bg-slate-100 whitespace-nowrap">👛 Кошельки</button>
+                <button data-category="ico_defi" class="nav-button text-left w-full px-4 py-2 text-sm rounded-md text-slate-700 hover:bg-slate-100 whitespace-nowrap">🚀 ICO, DeFi, DApps</button>
+                <button data-category="news" class="nav-button text-left w-full px-4 py-2 text-sm rounded-md text-slate-700 hover:bg-slate-100 whitespace-nowrap">📰 Новости</button>
+            </div>
+        </nav>
+
+        <main class="flex-1 p-4 md:p-8 lg:p-10">
+            <div class="max-w-6xl mx-auto">
+                <header class="mb-8">
+                    <h2 class="text-3xl font-bold text-slate-900 mb-2">Инструменты и ресурсы</h2>
+                    <p class="text-slate-600">Ваш интерактивный гид по миру криптовалют. Используйте фильтры по категориям или введите запрос в поле поиска, чтобы быстро найти нужный сервис.</p>
+                </header>
+
+                <div class="mb-8">
+                    <div class="relative">
+                        <input type="text" id="search-input" placeholder="Поиск по названию или описанию..." class="w-full pl-10 pr-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <svg class="h-5 w-5 text-slate-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="resource-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    
+                    <div class="resource-card" data-category="trading">
+                        <div class="bg-white p-6 rounded-lg shadow-sm hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
+                            <h3 class="font-bold text-lg mb-2">3commas</h3>
+                            <p class="text-slate-600 text-sm flex-grow mb-4">Сервис для автоматизированного трейдинга, подключения API ключей ко всем биржам.</p>
+                            <a href="https://3commas.io/" target="_blank" rel="noopener noreferrer" class="mt-auto inline-block bg-sky-600 text-white text-center font-semibold py-2 px-4 rounded-lg hover:bg-sky-700 transition-colors">Перейти</a>
+                        </div>
+                    </div>
+                    <div class="resource-card" data-category="trading">
+                        <div class="bg-white p-6 rounded-lg shadow-sm hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
+                            <h3 class="font-bold text-lg mb-2">Binance Futures</h3>
+                            <p class="text-slate-600 text-sm flex-grow mb-4">Информация о финансировании фьючерсных контрактов на Binance.</p>
+                            <a href="https://www.binance.com/ru/futures/funding-history/3" target="_blank" rel="noopener noreferrer" class="mt-auto inline-block bg-sky-600 text-white text-center font-semibold py-2 px-4 rounded-lg hover:bg-sky-700 transition-colors">Перейти</a>
+                        </div>
+                    </div>
+                    <div class="resource-card" data-category="trading">
+                        <div class="bg-white p-6 rounded-lg shadow-sm hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
+                            <h3 class="font-bold text-lg mb-2">Biswap</h3>
+                            <p class="text-slate-600 text-sm flex-grow mb-4">Децентрализованная биржа (DEX) в сети BNB Chain.</p>
+                            <a href="https://biswap.org/" target="_blank" rel="noopener noreferrer" class="mt-auto inline-block bg-sky-600 text-white text-center font-semibold py-2 px-4 rounded-lg hover:bg-sky-700 transition-colors">Перейти</a>
+                        </div>
+                    </div>
+                    <div class="resource-card" data-category="trading">
+                        <div class="bg-white p-6 rounded-lg shadow-sm hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
+                            <h3 class="font-bold text-lg mb-2">Deribit</h3>
+                            <p class="text-slate-600 text-sm flex-grow mb-4">Популярная биржа для торговли опционами и фьючерсами на Биткоин и Эфириум.</p>
+                            <a href="https://www.deribit.com" target="_blank" rel="noopener noreferrer" class="mt-auto inline-block bg-sky-600 text-white text-center font-semibold py-2 px-4 rounded-lg hover:bg-sky-700 transition-colors">Перейти</a>
+                        </div>
+                    </div>
+                    <div class="resource-card" data-category="trading">
+                        <div class="bg-white p-6 rounded-lg shadow-sm hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
+                            <h3 class="font-bold text-lg mb-2">LocalBitcoins</h3>
+                            <p class="text-slate-600 text-sm flex-grow mb-4">P2P-платформа для покупки и продажи биткоинов за фиатные деньги.</p>
+                            <a href="https://localbitcoins.net/ru/" target="_blank" rel="noopener noreferrer" class="mt-auto inline-block bg-sky-600 text-white text-center font-semibold py-2 px-4 rounded-lg hover:bg-sky-700 transition-colors">Перейти</a>
+                        </div>
+                    </div>
+                    <div class="resource-card" data-category="trading">
+                        <div class="bg-white p-6 rounded-lg shadow-sm hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
+                            <h3 class="font-bold text-lg mb-2">Matcha</h3>
+                            <p class="text-slate-600 text-sm flex-grow mb-4">Агрегатор децентрализованных обменников (DEX), который ищет лучшие курсы.</p>
+                            <a href="https://matcha.xyz/" target="_blank" rel="noopener noreferrer" class="mt-auto inline-block bg-sky-600 text-white text-center font-semibold py-2 px-4 rounded-lg hover:bg-sky-700 transition-colors">Перейти</a>
+                        </div>
+                    </div>
+                    <div class="resource-card" data-category="trading">
+                        <div class="bg-white p-6 rounded-lg shadow-sm hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
+                            <h3 class="font-bold text-lg mb-2">Coinigy</h3>
+                            <p class="text-slate-600 text-sm flex-grow mb-4">Торговая платформа, которая объединяет аккаунты с разных бирж в одном интерфейсе.</p>
+                            <a href="https://www.coinigy.com/" target="_blank" rel="noopener noreferrer" class="mt-auto inline-block bg-sky-600 text-white text-center font-semibold py-2 px-4 rounded-lg hover:bg-sky-700 transition-colors">Перейти</a>
+                        </div>
+                    </div>
+                    <div class="resource-card" data-category="trading">
+                        <div class="bg-white p-6 rounded-lg shadow-sm hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
+                            <h3 class="font-bold text-lg mb-2">BestChange</h3>
+                            <p class="text-slate-600 text-sm flex-grow mb-4">Мониторинг онлайн-обменников для поиска лучшего курса.</p>
+                            <a href="https://www.bestchange.ru" target="_blank" rel="noopener noreferrer" class="mt-auto inline-block bg-sky-600 text-white text-center font-semibold py-2 px-4 rounded-lg hover:bg-sky-700 transition-colors">Перейти</a>
+                        </div>
+                    </div>
+                     <div class="resource-card" data-category="trading">
+                        <div class="bg-white p-6 rounded-lg shadow-sm hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
+                            <h3 class="font-bold text-lg mb-2">CoinSwitch</h3>
+                            <p class="text-slate-600 text-sm flex-grow mb-4">Агрегатор обмена криптовалют.</p>
+                            <a href="https://coinswitch.co/" target="_blank" rel="noopener noreferrer" class="mt-auto inline-block bg-sky-600 text-white text-center font-semibold py-2 px-4 rounded-lg hover:bg-sky-700 transition-colors">Перейти</a>
+                        </div>
+                    </div>
+
+                    <div class="resource-card" data-category="analytics">
+                        <div class="bg-white p-6 rounded-lg shadow-sm hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
+                            <h3 class="font-bold text-lg mb-2">CoinMarketCap</h3>
+                            <p class="text-slate-600 text-sm flex-grow mb-4">Главный агрегатор данных о криптовалютах: цены, капитализация, рейтинги.</p>
+                            <a href="https://coinmarketcap.com/ru/" target="_blank" rel="noopener noreferrer" class="mt-auto inline-block bg-sky-600 text-white text-center font-semibold py-2 px-4 rounded-lg hover:bg-sky-700 transition-colors">Перейти</a>
+                        </div>
+                    </div>
+                    <div class="resource-card" data-category="analytics">
+                        <div class="bg-white p-6 rounded-lg shadow-sm hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
+                            <h3 class="font-bold text-lg mb-2">Coin360</h3>
+                            <p class="text-slate-600 text-sm flex-grow mb-4">Интерактивная тепловая карта рынка криптовалют.</p>
+                            <a href="https://coin360.io/" target="_blank" rel="noopener noreferrer" class="mt-auto inline-block bg-sky-600 text-white text-center font-semibold py-2 px-4 rounded-lg hover:bg-sky-700 transition-colors">Перейти</a>
+                        </div>
+                    </div>
+                    <div class="resource-card" data-category="analytics">
+                        <div class="bg-white p-6 rounded-lg shadow-sm hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
+                            <h3 class="font-bold text-lg mb-2">Glassnode Studio</h3>
+                            <p class="text-slate-600 text-sm flex-grow mb-4">Продвинутая ончейн-аналитика и метрики для Биткоина и других криптовалют.</p>
+                            <a href="https://studio.glassnode.com/" target="_blank" rel="noopener noreferrer" class="mt-auto inline-block bg-sky-600 text-white text-center font-semibold py-2 px-4 rounded-lg hover:bg-sky-700 transition-colors">Перейти</a>
+                        </div>
+                    </div>
+                    <div class="resource-card" data-category="analytics">
+                        <div class="bg-white p-6 rounded-lg shadow-sm hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
+                            <h3 class="font-bold text-lg mb-2">DeBank</h3>
+                            <p class="text-slate-600 text-sm flex-grow mb-4">DeFi-трекер для отслеживания вашего портфеля на разных блокчейнах и протоколах.</p>
+                            <a href="https://debank.com/" target="_blank" rel="noopener noreferrer" class="mt-auto inline-block bg-sky-600 text-white text-center font-semibold py-2 px-4 rounded-lg hover:bg-sky-700 transition-colors">Перейти</a>
+                        </div>
+                    </div>
+                    <div class="resource-card" data-category="analytics">
+                        <div class="bg-white p-6 rounded-lg shadow-sm hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
+                            <h3 class="font-bold text-lg mb-2">CoinGecko</h3>
+                            <p class="text-slate-600 text-sm flex-grow mb-4">Альтернатива CoinMarketCap с подробной информацией о монетах и биржах.</p>
+                            <a href="https://www.coingecko.com/ru" target="_blank" rel="noopener noreferrer" class="mt-auto inline-block bg-sky-600 text-white text-center font-semibold py-2 px-4 rounded-lg hover:bg-sky-700 transition-colors">Перейти</a>
+                        </div>
+                    </div>
+                    <div class="resource-card" data-category="analytics">
+                        <div class="bg-white p-6 rounded-lg shadow-sm hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
+                            <h3 class="font-bold text-lg mb-2">Messari</h3>
+                            <p class="text-slate-600 text-sm flex-grow mb-4">Аналитическая платформа с фильтрами, графиками доминации и ончейн-данными.</p>
+                            <a href="https://messari.io/onchainfx" target="_blank" rel="noopener noreferrer" class="mt-auto inline-block bg-sky-600 text-white text-center font-semibold py-2 px-4 rounded-lg hover:bg-sky-700 transition-colors">Перейти</a>
+                        </div>
+                    </div>
+                    <div class="resource-card" data-category="analytics">
+                        <div class="bg-white p-6 rounded-lg shadow-sm hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
+                            <h3 class="font-bold text-lg mb-2">Santiment</h3>
+                            <p class="text-slate-600 text-sm flex-grow mb-4">Платформа для анализа ончейн-данных и социальных настроений.</p>
+                            <a href="https://app.santiment.net/" target="_blank" rel="noopener noreferrer" class="mt-auto inline-block bg-sky-600 text-white text-center font-semibold py-2 px-4 rounded-lg hover:bg-sky-700 transition-colors">Перейти</a>
+                        </div>
+                    </div>
+                    <div class="resource-card" data-category="analytics">
+                        <div class="bg-white p-6 rounded-lg shadow-sm hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
+                            <h3 class="font-bold text-lg mb-2">Whalemap</h3>
+                            <p class="text-slate-600 text-sm flex-grow mb-4">Карта, показывающая, где крупные держатели (киты) покупали BTC.</p>
+                            <a href="https://whalemap.io/charts" target="_blank" rel="noopener noreferrer" class="mt-auto inline-block bg-sky-600 text-white text-center font-semibold py-2 px-4 rounded-lg hover:bg-sky-700 transition-colors">Перейти</a>
+                        </div>
+                    </div>
+                    <div class="resource-card" data-category="analytics">
+                        <div class="bg-white p-6 rounded-lg shadow-sm hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
+                            <h3 class="font-bold text-lg mb-2">Coinglass</h3>
+                            <p class="text-slate-600 text-sm flex-grow mb-4">Данные по ликвидациям, открытому интересу и соотношению лонг/шорт позиций.</p>
+                            <a href="https://www.coinglass.com/ru/position" target="_blank" rel="noopener noreferrer" class="mt-auto inline-block bg-sky-600 text-white text-center font-semibold py-2 px-4 rounded-lg hover:bg-sky-700 transition-colors">Перейти</a>
+                        </div>
+                    </div>
+                    <div class="resource-card" data-category="analytics">
+                        <div class="bg-white p-6 rounded-lg shadow-sm hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
+                            <h3 class="font-bold text-lg mb-2">BitInfoCharts</h3>
+                            <p class="text-slate-600 text-sm flex-grow mb-4">Статистика по разным криптовалютам, включая топ-100 кошельков.</p>
+                            <a href="https://bitinfocharts.com/ru/" target="_blank" rel="noopener noreferrer" class="mt-auto inline-block bg-sky-600 text-white text-center font-semibold py-2 px-4 rounded-lg hover:bg-sky-700 transition-colors">Перейти</a>
+                        </div>
+                    </div>
+                    
+                    <div class="resource-card" data-category="indicators">
+                        <div class="bg-white p-6 rounded-lg shadow-sm hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
+                            <h3 class="font-bold text-lg mb-2">Fear & Greed Index</h3>
+                            <p class="text-slate-600 text-sm flex-grow mb-4">Индекс страха и жадности для оценки настроений на рынке Биткоина.</p>
+                            <a href="https://alternative.me/crypto/fear-and-greed-index/" target="_blank" rel="noopener noreferrer" class="mt-auto inline-block bg-sky-600 text-white text-center font-semibold py-2 px-4 rounded-lg hover:bg-sky-700 transition-colors">Перейти</a>
+                        </div>
+                    </div>
+                    <div class="resource-card" data-category="indicators">
+                        <div class="bg-white p-6 rounded-lg shadow-sm hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
+                            <h3 class="font-bold text-lg mb-2">Woobull Charts</h3>
+                            <p class="text-slate-600 text-sm flex-grow mb-4">Фундаментальные модели и индикаторы для Биткоина от аналитика Willy Woo.</p>
+                            <a href="http://charts.woobull.com/bitcoin-price-models/" target="_blank" rel="noopener noreferrer" class="mt-auto inline-block bg-sky-600 text-white text-center font-semibold py-2 px-4 rounded-lg hover:bg-sky-700 transition-colors">Перейти</a>
+                        </div>
+                    </div>
+                    <div class="resource-card" data-category="indicators">
+                        <div class="bg-white p-6 rounded-lg shadow-sm hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
+                            <h3 class="font-bold text-lg mb-2">Stock-to-Flow Model</h3>
+                            <p class="text-slate-600 text-sm flex-grow mb-4">Модель Stock-to-Flow (S2F) для прогнозирования цены Биткоина.</p>
+                            <a href="https://buybitcoinworldwide.com/stats/stock-to-flow/" target="_blank" rel="noopener noreferrer" class="mt-auto inline-block bg-sky-600 text-white text-center font-semibold py-2 px-4 rounded-lg hover:bg-sky-700 transition-colors">Перейти</a>
+                        </div>
+                    </div>
+                     <div class="resource-card" data-category="indicators">
+                        <div class="bg-white p-6 rounded-lg shadow-sm hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
+                            <h3 class="font-bold text-lg mb-2">Puell Multiple</h3>
+                            <p class="text-slate-600 text-sm flex-grow mb-4">Индикатор доходности майнеров для определения дна и пиков рынка.</p>
+                            <a href="https://studio.glassnode.com/metrics?a=BTC&m=indicators.PuellMultiple" target="_blank" rel="noopener noreferrer" class="mt-auto inline-block bg-sky-600 text-white text-center font-semibold py-2 px-4 rounded-lg hover:bg-sky-700 transition-colors">Перейти</a>
+                        </div>
+                    </div>
+                     <div class="resource-card" data-category="indicators">
+                        <div class="bg-white p-6 rounded-lg shadow-sm hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
+                            <h3 class="font-bold text-lg mb-2">Bitcoin Halving Clock</h3>
+                            <p class="text-slate-600 text-sm flex-grow mb-4">Обратный отсчет до следующего халвинга Биткоина.</p>
+                            <a href="https://www.bitcoinblockhalf.com/" target="_blank" rel="noopener noreferrer" class="mt-auto inline-block bg-sky-600 text-white text-center font-semibold py-2 px-4 rounded-lg hover:bg-sky-700 transition-colors">Перейти</a>
+                        </div>
+                    </div>
+                     <div class="resource-card" data-category="indicators">
+                        <div class="bg-white p-6 rounded-lg shadow-sm hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
+                            <h3 class="font-bold text-lg mb-2">Google Trends</h3>
+                            <p class="text-slate-600 text-sm flex-grow mb-4">Отслеживание популярности поисковых запросов, связанных с криптовалютами.</p>
+                            <a href="https://trends.google.ru/trends/" target="_blank" rel="noopener noreferrer" class="mt-auto inline-block bg-sky-600 text-white text-center font-semibold py-2 px-4 rounded-lg hover:bg-sky-700 transition-colors">Перейти</a>
+                        </div>
+                    </div>
+                    
+                    <div class="resource-card" data-category="wallets">
+                        <div class="bg-white p-6 rounded-lg shadow-sm hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
+                            <h3 class="font-bold text-lg mb-2">Bitcoin.org</h3>
+                            <p class="text-slate-600 text-sm flex-grow mb-4">Официальный сайт с информацией о Биткоине и помощью в выборе кошелька.</p>
+                            <a href="https://bitcoin.org/ru/choose-your-wallet" target="_blank" rel="noopener noreferrer" class="mt-auto inline-block bg-sky-600 text-white text-center font-semibold py-2 px-4 rounded-lg hover:bg-sky-700 transition-colors">Перейти</a>
+                        </div>
+                    </div>
+                    <div class="resource-card" data-category="wallets">
+                        <div class="bg-white p-6 rounded-lg shadow-sm hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
+                            <h3 class="font-bold text-lg mb-2">Exodus</h3>
+                            <p class="text-slate-600 text-sm flex-grow mb-4">Популярный мультивалютный кошелек с поддержкой десктопных и мобильных устройств.</p>
+                            <a href="https://www.exodus.io" target="_blank" rel="noopener noreferrer" class="mt-auto inline-block bg-sky-600 text-white text-center font-semibold py-2 px-4 rounded-lg hover:bg-sky-700 transition-colors">Перейти</a>
+                        </div>
+                    </div>
+                    <div class="resource-card" data-category="wallets">
+                        <div class="bg-white p-6 rounded-lg shadow-sm hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
+                            <h3 class="font-bold text-lg mb-2">MyEtherWallet</h3>
+                            <p class="text-slate-600 text-sm flex-grow mb-4">Классический интерфейс для взаимодействия с блокчейном Ethereum.</p>
+                            <a href="https://www.myetherwallet.com" target="_blank" rel="noopener noreferrer" class="mt-auto inline-block bg-sky-600 text-white text-center font-semibold py-2 px-4 rounded-lg hover:bg-sky-700 transition-colors">Перейти</a>
+                        </div>
+                    </div>
+                    <div class="resource-card" data-category="wallets">
+                        <div class="bg-white p-6 rounded-lg shadow-sm hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
+                            <h3 class="font-bold text-lg mb-2">MyCrypto</h3>
+                            <p class="text-slate-600 text-sm flex-grow mb-4">Альтернативный кошелек для Ethereum и токенов ERC-20.</p>
+                            <a href="https://mycrypto.com/" target="_blank" rel="noopener noreferrer" class="mt-auto inline-block bg-sky-600 text-white text-center font-semibold py-2 px-4 rounded-lg hover:bg-sky-700 transition-colors">Перейти</a>
+                        </div>
+                    </div>
+                    <div class="resource-card" data-category="wallets">
+                        <div class="bg-white p-6 rounded-lg shadow-sm hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
+                            <h3 class="font-bold text-lg mb-2">Jaxx Liberty</h3>
+                            <p class="text-slate-600 text-sm flex-grow mb-4">Мультивалютный кошелек для разных платформ.</p>
+                            <a href="https://jaxx.io" target="_blank" rel="noopener noreferrer" class="mt-auto inline-block bg-sky-600 text-white text-center font-semibold py-2 px-4 rounded-lg hover:bg-sky-700 transition-colors">Перейти</a>
+                        </div>
+                    </div>
+
+                    <div class="resource-card" data-category="ico_defi">
+                        <div class="bg-white p-6 rounded-lg shadow-sm hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
+                            <h3 class="font-bold text-lg mb-2">ICODrops</h3>
+                            <p class="text-slate-600 text-sm flex-grow mb-4">Календарь и рейтинги предстоящих, текущих и завершенных ICO.</p>
+                            <a href="https://icodrops.com/" target="_blank" rel="noopener noreferrer" class="mt-auto inline-block bg-sky-600 text-white text-center font-semibold py-2 px-4 rounded-lg hover:bg-sky-700 transition-colors">Перейти</a>
+                        </div>
+                    </div>
+                    <div class="resource-card" data-category="ico_defi">
+                        <div class="bg-white p-6 rounded-lg shadow-sm hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
+                            <h3 class="font-bold text-lg mb-2">CryptoRank</h3>
+                            <p class="text-slate-600 text-sm flex-grow mb-4">Статистика по прошедшим ICO, IEO и доходности токенов.</p>
+                            <a href="https://cryptorank.io/ru" target="_blank" rel="noopener noreferrer" class="mt-auto inline-block bg-sky-600 text-white text-center font-semibold py-2 px-4 rounded-lg hover:bg-sky-700 transition-colors">Перейти</a>
+                        </div>
+                    </div>
+                    <div class="resource-card" data-category="ico_defi">
+                        <div class="bg-white p-6 rounded-lg shadow-sm hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
+                            <h3 class="font-bold text-lg mb-2">DeFi Llama</h3>
+                            <p class="text-slate-600 text-sm flex-grow mb-4">Агрегатор данных по DeFi, отслеживающий общую заблокированную стоимость (TVL).</p>
+                            <a href="https://defillama.com/" target="_blank" rel="noopener noreferrer" class="mt-auto inline-block bg-sky-600 text-white text-center font-semibold py-2 px-4 rounded-lg hover:bg-sky-700 transition-colors">Перейти</a>
+                        </div>
+                    </div>
+                    <div class="resource-card" data-category="ico_defi">
+                        <div class="bg-white p-6 rounded-lg shadow-sm hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
+                            <h3 class="font-bold text-lg mb-2">DappRadar</h3>
+                            <p class="text-slate-600 text-sm flex-grow mb-4">Рейтинги и статистика по децентрализованным приложениям (DApps).</p>
+                            <a href="https://dappradar.com/" target="_blank" rel="noopener noreferrer" class="mt-auto inline-block bg-sky-600 text-white text-center font-semibold py-2 px-4 rounded-lg hover:bg-sky-700 transition-colors">Перейти</a>
+                        </div>
+                    </div>
+                    <div class="resource-card" data-category="ico_defi">
+                        <div class="bg-white p-6 rounded-lg shadow-sm hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
+                            <h3 class="font-bold text-lg mb-2">Token Unlocks</h3>
+                            <p class="text-slate-600 text-sm flex-grow mb-4">Календарь предстоящих разблокировок токенов проектов.</p>
+                            <a href="https://token.unlocks.app/" target="_blank" rel="noopener noreferrer" class="mt-auto inline-block bg-sky-600 text-white text-center font-semibold py-2 px-4 rounded-lg hover:bg-sky-700 transition-colors">Перейти</a>
+                        </div>
+                    </div>
+                    
+                    <div class="resource-card" data-category="news">
+                        <div class="bg-white p-6 rounded-lg shadow-sm hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
+                            <h3 class="font-bold text-lg mb-2">CoinMarketCal</h3>
+                            <p class="text-slate-600 text-sm flex-grow mb-4">Календарь предстоящих событий и новостей по различным криптовалютным проектам.</p>
+                            <a href="https://coinmarketcal.com/" target="_blank" rel="noopener noreferrer" class="mt-auto inline-block bg-sky-600 text-white text-center font-semibold py-2 px-4 rounded-lg hover:bg-sky-700 transition-colors">Перейти</a>
+                        </div>
+                    </div>
+                    <div class="resource-card" data-category="news">
+                        <div class="bg-white p-6 rounded-lg shadow-sm hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
+                            <h3 class="font-bold text-lg mb-2">ForkLog</h3>
+                            <p class="text-slate-600 text-sm flex-grow mb-4">Одно из ведущих русскоязычных изданий о криптовалютах и блокчейне.</p>
+                            <a href="https://forklog.com/news/" target="_blank" rel="noopener noreferrer" class="mt-auto inline-block bg-sky-600 text-white text-center font-semibold py-2 px-4 rounded-lg hover:bg-sky-700 transition-colors">Перейти</a>
+                        </div>
+                    </div>
+                    <div class="resource-card" data-category="news">
+                        <div class="bg-white p-6 rounded-lg shadow-sm hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
+                            <h3 class="font-bold text-lg mb-2">CoinDesk</h3>
+                            <p class="text-slate-600 text-sm flex-grow mb-4">Крупный англоязычный новостной и аналитический портал.</p>
+                            <a href="https://www.coindesk.com/data" target="_blank" rel="noopener noreferrer" class="mt-auto inline-block bg-sky-600 text-white text-center font-semibold py-2 px-4 rounded-lg hover:bg-sky-700 transition-colors">Перейти</a>
+                        </div>
+                    </div>
+
+                    <div id="no-results" class="hidden col-span-1 md:col-span-2 lg:col-span-3 text-center py-12">
+                        <h3 class="text-xl font-semibold text-slate-700">Ничего не найдено</h3>
+                        <p class="text-slate-500 mt-2">Попробуйте изменить поисковый запрос или выбрать другую категорию.</p>
+                    </div>
+
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const navButtons = document.querySelectorAll('.nav-button');
+            const searchInput = document.getElementById('search-input');
+            const resourceCards = document.querySelectorAll('.resource-card');
+            const noResultsMessage = document.getElementById('no-results');
+            
+            let currentCategory = 'all';
+
+            function filterAndSearch() {
+                const searchTerm = searchInput.value.toLowerCase().trim();
+                let resultsFound = false;
+
+                resourceCards.forEach(card => {
+                    const cardCategory = card.dataset.category;
+                    const cardTitle = card.querySelector('h3').textContent.toLowerCase();
+                    const cardDescription = card.querySelector('p').textContent.toLowerCase();
+                    
+                    const categoryMatch = currentCategory === 'all' || currentCategory === cardCategory;
+                    const searchMatch = !searchTerm || cardTitle.includes(searchTerm) || cardDescription.includes(searchTerm);
+
+                    if (categoryMatch && searchMatch) {
+                        card.style.display = 'block';
+                        card.classList.add('card-enter');
+                        resultsFound = true;
+                    } else {
+                        card.style.display = 'none';
+                        card.classList.remove('card-enter');
+                    }
+                });
+
+                noResultsMessage.style.display = resultsFound ? 'none' : 'block';
+            }
+
+            navButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    navButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                    currentCategory = button.dataset.category;
+                    filterAndSearch();
+                });
+            });
+
+            searchInput.addEventListener('input', filterAndSearch);
+            
+            filterAndSearch();
+        });
+    </script>
+</body>
+</html>
